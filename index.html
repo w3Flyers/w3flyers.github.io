@@ -1,388 +1,891 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AppIcon Studio - Android & iOS Icon Generator</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- JSZip for exporting icon bundles -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        .squircle {
-            border-radius: 22.5%;
-        }
-    </style>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>w3Theme TV Panel — Web Replica</title>
+  <style>
+    :root {
+      --bg-primary: #0d1321;
+      --bg-primary-dark: #070b14;
+      --surface: #162033;
+      --surface-dim: #1f2d47;
+      --surface-bright: #2b3e61;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
 
-    <!-- Header -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-6 py-4 flex items-center justify-between shadow-sm">
-        <div class="flex items-center space-x-3">
-            <div class="bg-indigo-600 text-white p-2 rounded-xl flex items-center justify-center shadow-md">
-                <i data-lucide="smartphone" class="w-6 h-6"></i>
-            </div>
-            <div>
-                <h1 class="text-xl font-bold tracking-tight text-slate-900">AppIcon Studio</h1>
-                <p class="text-xs text-slate-500">Generate production-ready Android & iOS app icons instantly</p>
-            </div>
-        </div>
-        <div class="flex items-center space-x-4">
-            <div class="flex bg-slate-100 p-1 rounded-lg text-sm font-medium">
-                <button id="formatPng" onclick="setFormat('png')" class="px-3 py-1.5 rounded-md bg-white shadow-sm text-indigo-600 transition">PNG</button>
-                <button id="formatWebp" onclick="setFormat('webp')" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">WebP</button>
-            </div>
-            <button onclick="downloadZip()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-semibold flex items-center space-x-2 shadow-lg shadow-indigo-200 transition transform active:scale-95">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                <span>Download All Icons</span>
-            </button>
-        </div>
+      --blue: #1d4ed8;
+      --blue-status: #60a5fa;
+      --green: #15803d;
+      --green-status: #4ade80;
+      --orange: #c2410c;
+      --orange-status: #fb923c;
+      --red: #b91c1c;
+
+      --accent-bg: var(--blue);
+      --accent-status: var(--blue-status);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    :root[data-theme="light"] {
+      --bg-primary: #e2e8f0;
+      --bg-primary-dark: #cbd5e1;
+      --surface: #f8fafc;
+      --surface-dim: #e2e8f0;
+      --surface-bright: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--surface), var(--bg-primary-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Top Stage / TV Viewport */
+    .tv-stage {
+      width: 100%;
+      max-width: 1120px;
+      background: var(--bg-primary);
+      border: 2px solid var(--surface-dim);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+      min-height: 540px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tv-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-primary-dark);
+      border-bottom: 1px solid var(--surface-dim);
+    }
+
+    .ticker-box {
+      flex: 1 1 320px;
+      background: var(--surface);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent-status);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--surface-dim);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 18px;
+      background: rgba(0, 0, 0, 0.2);
+      border-bottom: 1px solid var(--surface-dim);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: var(--surface);
+      color: var(--text-main);
+      border: 1px solid var(--surface-bright);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--surface-dim);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn.active {
+      background: var(--accent-bg);
+      border-color: var(--accent-status);
+      color: #fff;
+    }
+
+    .tv-content-area {
+      flex: 1;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      align-content: start;
+      padding-bottom: 220px;
+    }
+
+    @media (max-width: 780px) {
+      .tv-content-area {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--surface-dim);
+    }
+
+    .info-card h3 {
+      font-size: 0.95rem;
+      color: var(--accent-status);
+      margin-bottom: 8px;
+    }
+
+    .info-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Bottom Sheet TV Panel (mirrors main_panel.xml) */
+    .panel-backdrop-zone {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 40;
+      padding: 0 16px;
+    }
+
+    .tv-panel {
+      width: 100%;
+      max-width: 1080px;
+      background: var(--bg-primary-dark);
+      border: 2px solid var(--surface-bright);
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.65);
+      pointer-events: auto;
+      transform: translateY(calc(100% - 172px));
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      overflow: hidden;
+    }
+
+    .tv-panel.expanded {
+      transform: translateY(0);
+    }
+
+    .tv-panel.hidden-state {
+      transform: translateY(105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .panel-inner {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Top section of TV Panel */
+    .panel-top {
+      background: var(--bg-primary);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      border: 1px solid var(--surface-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-ring {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--surface-bright);
+      padding: 4px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 2px solid var(--accent-status);
+    }
+
+    .rotating-logo {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--blue-status), var(--green-status), var(--orange-status), var(--blue-status));
+      display: grid;
+      place-items: center;
+      animation: spin360 6s linear infinite;
+    }
+
+    .rotating-logo::after {
+      content: "W3";
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-primary-dark);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      animation: counterSpin 6s linear infinite;
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes counterSpin {
+      to { transform: rotate(-360deg); }
+    }
+
+    .panel-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .accent-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .accent-tab {
+      height: 12px;
+      width: 46px;
+      border-radius: 999px 999px 4px 4px;
+      background: var(--green);
+      border: 1px solid var(--green-status);
+    }
+
+    .panel-name-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .panel-name-sub {
+      font-size: 0.82rem;
+      color: var(--accent-status);
+      font-weight: 600;
+    }
+
+    .status-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .circle-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      background: var(--accent-bg);
+      color: var(--accent-status);
+      border: 2px solid var(--accent-status);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-dim);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-bg);
+      transition: width 0.35s linear, background 0.25s ease;
+    }
+
+    /* Middle Grid of TV Panel */
+    .panel-middle {
+      position: relative;
+      background: var(--bg-primary);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      border: 1px solid var(--surface-dim);
+      min-height: 165px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .panel-middle {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feed-column {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1px solid var(--surface-dim);
+    }
+
+    .feed-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .feed-item {
+      background: var(--bg-primary-dark);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .action-column {
+      background: var(--green);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .panel-action-btn {
+      width: 100%;
+      flex: 1;
+      border-radius: 10px;
+      border: 2px solid #fff;
+      background: rgba(0, 0, 0, 0.32);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 8px;
+      outline: none;
+      transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .panel-action-btn:hover,
+    .panel-action-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 0 3px var(--green-status);
+      transform: scale(1.02);
+    }
+
+    .side-column {
+      background: var(--blue);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+    }
+
+    /* Slide-up Banner Overlay (mirrors panel_layout / panel_banner) */
+    .panel-banner-overlay {
+      position: absolute;
+      inset: 8px;
+      border-radius: 12px;
+      background: linear-gradient(120deg, rgba(15, 23, 42, 0.94), rgba(29, 78, 216, 0.88));
+      border: 1px solid var(--accent-status);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      gap: 14px;
+      transform: translateY(130%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+    }
+
+    .panel-banner-overlay.visible {
+      transform: translateY(0);
+    }
+
+    .banner-badge {
+      background: var(--green);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Footer RGB Bar (mirrors panel_red, panel_green, panel_blue) */
+    .panel-footer {
+      background: var(--bg-primary);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      border: 1px solid var(--surface-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rgb-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .rgb-cell {
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .rgb-red { background: var(--red); }
+    .rgb-green { background: var(--green); }
+    .rgb-blue { background: var(--blue); }
+
+    .toast-banner {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: var(--surface-bright);
+      color: var(--text-main);
+      border: 1px solid var(--accent-status);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <div class="tv-stage">
+    <header class="tv-header">
+      <div id="tickerText" class="ticker-box">Initializing...</div>
+      <div class="hud-pills">
+        <div class="pill" title="Current HH:mm clock">🕒 <span id="clockHM">--:--</span></div>
+        <div class="pill" title="Current seconds">⏱️ <span id="clockSec">--</span>s</div>
+        <div class="pill" title="Panel state">📐 <span id="panelStateLabel">COLLAPSED</span></div>
+      </div>
     </header>
 
-    <!-- Main Workspace -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        <!-- Sidebar Controls -->
-        <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                <h2 class="font-bold text-lg text-slate-900 flex items-center space-x-2">
-                    <i data-lucide="sliders" class="w-5 h-5 text-indigo-600"></i>
-                    <span>Customize</span>
-                </h2>
-                <span class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full font-medium">Live sync</span>
-            </div>
+    <div class="controls-bar">
+      <div class="btn-group">
+        <button class="ctrl-btn active" id="modeIdleBtn" onclick="setAppMode('idle')">Idle (w3Theme)</button>
+        <button class="ctrl-btn" id="modeActiveBtn" onclick="setAppMode('active')">Active (w3Flyers 60s)</button>
+        <button class="ctrl-btn" id="modeErrorBtn" onclick="setAppMode('error')">Engine Error</button>
+      </div>
+      <div class="btn-group">
+        <button class="ctrl-btn" onclick="toggleBanner()">Toggle Banner Slide</button>
+        <button class="ctrl-btn" onclick="restoreHiddenPanel()">Show / Collapse Panel</button>
+        <button class="ctrl-btn" onclick="toggleTheme()">Day / Night Theme</button>
+      </div>
+    </div>
 
-            <!-- Foreground Image Upload -->
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-2">Foreground Image / Logo</label>
-                <label class="border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer bg-slate-50 hover:bg-indigo-50/30 transition group">
-                    <div class="bg-white p-3 rounded-full shadow-sm text-indigo-600 mb-2 group-hover:scale-110 transition">
-                        <i data-lucide="upload-cloud" class="w-6 h-6"></i>
-                    </div>
-                    <span class="text-sm font-medium text-slate-700">Click to upload image</span>
-                    <span class="text-xs text-slate-400 mt-1">PNG, JPG, or SVG (Min 512x512px)</span>
-                    <input type="file" id="imageUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
-                </label>
-            </div>
-
-            <!-- Zoom / Padding Slider -->
-            <div class="space-y-2">
-                <div class="flex justify-between text-sm">
-                    <label class="font-semibold text-slate-700">Icon Zoom / Scale</label>
-                    <span id="zoomValue" class="text-indigo-600 font-semibold">100%</span>
-                </div>
-                <input type="range" id="zoomRange" min="20" max="180" value="100" class="w-full accent-indigo-600 cursor-pointer" oninput="updateZoom(this.value)">
-            </div>
-
-            <!-- Background Color -->
-            <div class="space-y-2">
-                <label class="block text-sm font-semibold text-slate-700">Background Color</label>
-                <div class="flex items-center space-x-3">
-                    <input type="color" id="bgColor" value="#4F46E5" class="w-12 h-12 rounded-xl border border-slate-200 cursor-pointer p-1 bg-white" onchange="updateBgColor(this.value)">
-                    <input type="text" id="bgColorText" value="#4F46E5" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" onchange="updateBgColor(this.value)">
-                    <button onclick="setTransparentBg()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2.5 rounded-xl font-medium transition">Transparent</button>
-                </div>
-            </div>
-
-            <!-- File Names Configuration -->
-            <div class="space-y-2">
-                <label class="block text-sm font-semibold text-slate-700">Android Base File Name</label>
-                <input type="text" id="androidName" value="ic_launcher" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-        </section>
-
-        <!-- Previews Workspace -->
-        <section class="lg:col-span-8 space-y-6">
-            
-            <!-- Live Previews Grid -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                <h3 class="font-bold text-lg text-slate-900 mb-6 flex items-center space-x-2">
-                    <i data-lucide="eye" class="w-5 h-5 text-indigo-600"></i>
-                    <span>Live Previews</span>
-                </h3>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
-                    <!-- Round Icon Preview -->
-                    <div class="flex flex-col items-center p-4 rounded-xl bg-slate-50 border border-slate-100">
-                        <div class="w-28 h-28 rounded-full overflow-hidden shadow-md bg-white flex items-center justify-center border border-slate-200 mb-3">
-                            <canvas id="previewRound" width="200" height="200" class="w-full h-full object-cover"></canvas>
-                        </div>
-                        <span class="text-sm font-semibold text-slate-700">Round Icon</span>
-                        <span class="text-xs text-slate-400">Android Adaptive</span>
-                    </div>
-
-                    <!-- Squircle Preview -->
-                    <div class="flex flex-col items-center p-4 rounded-xl bg-slate-50 border border-slate-100">
-                        <div class="w-28 h-28 squircle overflow-hidden shadow-md bg-white flex items-center justify-center border border-slate-200 mb-3">
-                            <canvas id="previewSquircle" width="200" height="200" class="w-full h-full object-cover"></canvas>
-                        </div>
-                        <span class="text-sm font-semibold text-slate-700">Squircle Icon</span>
-                        <span class="text-xs text-slate-400">iOS / Android</span>
-                    </div>
-
-                    <!-- Legacy Square Preview -->
-                    <div class="flex flex-col items-center p-4 rounded-xl bg-slate-50 border border-slate-100">
-                        <div class="w-28 h-28 rounded-2xl overflow-hidden shadow-md bg-white flex items-center justify-center border border-slate-200 mb-3">
-                            <canvas id="previewSquare" width="200" height="200" class="w-full h-full object-cover"></canvas>
-                        </div>
-                        <span class="text-sm font-semibold text-slate-700">Legacy Icon</span>
-                        <span class="text-xs text-slate-400">Standard Square</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Device Mockup Container -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- iOS Mockup -->
-                <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md flex flex-col items-center relative overflow-hidden">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">iOS Home Screen Simulation</span>
-                    <div class="w-48 h-96 bg-slate-800 rounded-[36px] border-4 border-slate-700 p-4 shadow-xl flex flex-col items-center relative">
-                        <div class="w-16 h-4 bg-black rounded-full mb-6"></div>
-                        <div class="flex flex-col items-center space-y-1">
-                            <div class="w-14 h-14 squircle overflow-hidden shadow-lg bg-white">
-                                <canvas id="mockupIos" width="120" height="120" class="w-full h-full"></canvas>
-                            </div>
-                            <span class="text-[11px] font-medium text-slate-200">MyApp</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Android Mockup -->
-                <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md flex flex-col items-center relative overflow-hidden">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">Android Home Screen Simulation</span>
-                    <div class="w-48 h-96 bg-slate-800 rounded-[36px] border-4 border-slate-700 p-4 shadow-xl flex flex-col items-center relative">
-                        <div class="w-3 h-3 bg-black rounded-full mb-7"></div>
-                        <div class="flex flex-col items-center space-y-1">
-                            <div class="w-14 h-14 rounded-full overflow-hidden shadow-lg bg-white">
-                                <canvas id="mockupAndroid" width="120" height="120" class="w-full h-full"></canvas>
-                            </div>
-                            <span class="text-[11px] font-medium text-slate-200">MyApp</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </section>
+    <main class="tv-content-area">
+      <section class="info-card">
+        <h3>TV Panel Behavior & Controls</h3>
+        <p>
+          Click the green <strong>PANEL BTN</strong> inside the bottom sheet to toggle between
+          <strong>Collapsed</strong> and <strong>Expanded</strong>. Long-press (or hold for 550ms) to
+          <strong>Hide</strong> the panel, then click <strong>Show / Collapse Panel</strong> above to bring it back.
+          You can also use keyboard arrows or press <code>Enter</code> / <code>Space</code> on the focused panel button.
+        </p>
+      </section>
+      <section class="info-card">
+        <h3>Live Telemetry</h3>
+        <p id="telemetrySummary">
+          Synchronizing second progress bar, active sponsor window, and randomized RGB channel values...
+        </p>
+      </section>
     </main>
+  </div>
 
-    <!-- JavaScript Application Logic -->
-    <script>
-        lucide.createIcons();
+  <!-- Collapsible / Expandable Bottom Panel -->
+  <div class="panel-backdrop-zone">
+    <aside id="tvPanel" class="tv-panel" aria-label="TV Control Panel">
+      <div class="panel-inner">
+        <!-- Top Header Strip of Panel -->
+        <div class="panel-top">
+          <div class="panel-top-row">
+            <div class="panel-brand">
+              <div class="logo-ring">
+                <div class="rotating-logo" aria-hidden="true"></div>
+              </div>
+              <div class="panel-titles">
+                <div class="accent-tabs">
+                  <span class="accent-tab"></span>
+                  <span class="accent-tab"></span>
+                  <span class="accent-tab"></span>
+                </div>
+                <div id="panelNameOne" class="panel-name-label">w3Theme • TV / Tablet / Phone</div>
+                <div id="panelNameTwo" class="panel-name-sub">w3Theme • Standby Channel</div>
+              </div>
+            </div>
 
-        let uploadedImage = null;
-        let zoomScale = 1.0;
-        let bgColor = '#4F46E5';
-        let isTransparent = false;
-        let currentFormat = 'png';
+            <div class="status-cluster">
+              <div id="panelStatusIcon" class="circle-badge" title="Connection / Mode Status">📶</div>
+              <div id="panelSeconds" class="circle-badge" title="Seconds Counter">--</div>
+            </div>
+          </div>
 
-        window.addEventListener('DOMContentLoaded', () => {
-            createDefaultLogo();
-        });
+          <div class="progress-track" title="panel_bar_1">
+            <div id="panelBar1" class="progress-fill"></div>
+          </div>
+        </div>
 
-        function createDefaultLogo() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = 'bold 220px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('⚡', 256, 256);
-            
-            const img = new Image();
-            img.onload = () => {
-                uploadedImage = img;
-                renderAll();
-            };
-            img.src = canvas.toDataURL();
+        <!-- Middle Interactive Grid + Slide Banner -->
+        <div class="panel-middle">
+          <div class="feed-column">
+            <div class="feed-title">Channel & Flyer Queue</div>
+            <div class="feed-item"><span>Slot 01 — w3Theme UI</span><span id="slot01Badge">STANDBY</span></div>
+            <div class="feed-item"><span>Slot 02 — w3Flyers Promo</span><span id="slot02Badge">60s WINDOW</span></div>
+            <div class="feed-item"><span>Slot 03 — Engine Heartbeat</span><span id="slot03Badge">OK</span></div>
+          </div>
+
+          <div class="action-column">
+            <button
+              id="panelButton"
+              class="panel-action-btn"
+              type="button"
+              aria-label="Toggle TV Panel Expand or Collapse; Long press to Hide"
+            >
+              PANEL BTN<br /><small style="font-weight:600;opacity:0.9;">Click / Hold</small>
+            </button>
+          </div>
+
+          <div class="side-column">
+            <div class="feed-title" style="color:#dbeafe;">DPAD & Focus</div>
+            <div style="font-size:0.82rem;line-height:1.45;">
+              <div>• Click: Expand / Collapse</div>
+              <div>• Hold (550ms): Hide Panel</div>
+              <div>• Keys: ↑ ↓ ← → / Esc</div>
+            </div>
+            <div id="panelClockFull" style="font-weight:800;font-size:0.9rem;">00:00:00</div>
+          </div>
+
+          <div id="panelBannerOverlay" class="panel-banner-overlay">
+            <div>
+              <span id="bannerBadge" class="banner-badge">w3Theme Active</span>
+              <h4 id="bannerTitle" style="margin-top:6px;font-size:1rem;">TV & Tablet UI Showcase</h4>
+              <p id="bannerDesc" style="font-size:0.84rem;color:#e2e8f0;margin-top:2px;">
+                Sliding overlay banner inside the TV panel container.
+              </p>
+            </div>
+            <button class="ctrl-btn" onclick="toggleBanner()">Dismiss</button>
+          </div>
+        </div>
+
+        <!-- Lower Progress + RGB Readout -->
+        <div class="panel-footer">
+          <div class="progress-track" title="panel_bar_2 (Second Progress)">
+            <div id="panelBar2" class="progress-fill"></div>
+          </div>
+          <div class="rgb-strip">
+            <div class="rgb-cell rgb-red">R: <span id="panelRed">0</span></div>
+            <div class="rgb-cell rgb-green">G: <span id="panelGreen">0</span></div>
+            <div class="rgb-cell rgb-blue">B: <span id="panelBlue">0</span></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const panelEl = document.getElementById("tvPanel");
+    const panelBtn = document.getElementById("panelButton");
+    const stateLabelEl = document.getElementById("panelStateLabel");
+    const bannerEl = document.getElementById("panelBannerOverlay");
+    const toastEl = document.getElementById("toast");
+
+    // Panel states: "collapsed" | "expanded" | "hidden"
+    let panelState = "collapsed";
+    let currentMode = "idle";
+    let bannerVisible = false;
+    let holdTimer = null;
+    let didLongPress = false;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    function setPanelState(nextState) {
+      panelState = nextState;
+      panelEl.classList.remove("expanded", "hidden-state");
+      if (nextState === "expanded") {
+        panelEl.classList.add("expanded");
+        stateLabelEl.textContent = "EXPANDED";
+      } else if (nextState === "hidden") {
+        panelEl.classList.add("hidden-state");
+        stateLabelEl.textContent = "HIDDEN";
+      } else {
+        stateLabelEl.textContent = "COLLAPSED";
+      }
+      panelBtn.focus({ preventScroll: true });
+    }
+
+    function restoreHiddenPanel() {
+      if (panelState === "hidden") {
+        setPanelState("collapsed");
+        showToast("Panel restored to COLLAPSED");
+      } else {
+        setPanelState(panelState === "expanded" ? "collapsed" : "expanded");
+      }
+    }
+
+    // Click & Long-Press handling for panel_button
+    panelBtn.addEventListener("pointerdown", () => {
+      didLongPress = false;
+      holdTimer = setTimeout(() => {
+        didLongPress = true;
+        if (panelState === "collapsed") {
+          setPanelState("hidden");
+          showToast("Panel HIDDEN (long-press)");
+        } else if (panelState === "hidden") {
+          setPanelState("collapsed");
+          showToast("Panel COLLAPSED (long-press)");
         }
+      }, 550);
+    });
 
-        function handleImageUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    uploadedImage = img;
-                    isTransparent = false;
-                    renderAll();
-                }
-                img.src = e.target.result;
-            }
-            reader.readAsDataURL(file);
-        }
+    const clearHold = () => clearTimeout(holdTimer);
+    panelBtn.addEventListener("pointerup", clearHold);
+    panelBtn.addEventListener("pointerleave", clearHold);
+    panelBtn.addEventListener("pointercancel", clearHold);
 
-        function updateZoom(val) {
-            zoomScale = val / 100;
-            document.getElementById('zoomValue').innerText = val + '%';
-            renderAll();
-        }
+    panelBtn.addEventListener("click", () => {
+      if (didLongPress) {
+        didLongPress = false;
+        return;
+      }
+      if (panelState === "expanded") {
+        setPanelState("collapsed");
+      } else if (panelState === "collapsed") {
+        setPanelState("expanded");
+      } else {
+        setPanelState("collapsed");
+      }
+    });
 
-        function updateBgColor(color) {
-            bgColor = color;
-            isTransparent = false;
-            document.getElementById('bgColor').value = color;
-            document.getElementById('bgColorText').value = color;
-            renderAll();
-        }
+    // Keep focus locked to panelBtn on arrow keys, or close on Escape
+    document.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        panelBtn.focus();
+      } else if (e.key === "Escape" && panelState === "expanded") {
+        setPanelState("collapsed");
+      }
+    });
 
-        function setTransparentBg() {
-            isTransparent = true;
-            renderAll();
-        }
+    function toggleBanner() {
+      bannerVisible = !bannerVisible;
+      bannerEl.classList.toggle("visible", bannerVisible);
+    }
 
-        function setFormat(format) {
-            currentFormat = format;
-            if (format === 'png') {
-                document.getElementById('formatPng').className = "px-3 py-1.5 rounded-md bg-white shadow-sm text-indigo-600 transition";
-                document.getElementById('formatWebp').className = "px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition";
-            } else {
-                document.getElementById('formatWebp').className = "px-3 py-1.5 rounded-md bg-white shadow-sm text-indigo-600 transition";
-                document.getElementById('formatPng').className = "px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition";
-            }
-        }
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute("data-theme") !== "light";
+      root.setAttribute("data-theme", isDark ? "light" : "dark");
+      showToast(isDark ? "Day Mode enabled" : "Night Mode enabled");
+    }
 
-        function drawIconToContext(ctx, width, height, clipType = 'square') {
-            ctx.clearRect(0, 0, width, height);
+    function setAppMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeIdleBtn").classList.toggle("active", mode === "idle");
+      document.getElementById("modeActiveBtn").classList.toggle("active", mode === "active");
+      document.getElementById("modeErrorBtn").classList.toggle("active", mode === "error");
 
-            ctx.save();
-            if (clipType === 'circle') {
-                ctx.beginPath();
-                ctx.arc(width / 2, height / 2, width / 2, 0, Math.PI * 2);
-                ctx.clip();
-            } else if (clipType === 'squircle') {
-                const radius = width * 0.225;
-                ctx.beginPath();
-                ctx.roundRect(0, 0, width, height, radius);
-                ctx.clip();
-            }
+      const root = document.documentElement;
+      const ticker = document.getElementById("tickerText");
+      const nameOne = document.getElementById("panelNameOne");
+      const nameTwo = document.getElementById("panelNameTwo");
+      const statusIcon = document.getElementById("panelStatusIcon");
+      const bannerBadge = document.getElementById("bannerBadge");
+      const bannerTitle = document.getElementById("bannerTitle");
+      const bannerDesc = document.getElementById("bannerDesc");
 
-            if (!isTransparent) {
-                ctx.fillStyle = bgColor;
-                ctx.fillRect(0, 0, width, height);
-            }
+      if (mode === "active") {
+        root.style.setProperty("--accent-bg", "var(--green)");
+        root.style.setProperty("--accent-status", "var(--green-status)");
+        ticker.textContent = "w3Flyers is now active for 60 seconds.";
+        nameOne.textContent = "w3Flyers • Active Broadcast";
+        nameTwo.textContent = "w3Flyers • Live Sponsor Slot";
+        statusIcon.textContent = "📡";
+        bannerBadge.textContent = "w3Flyers Active";
+        bannerTitle.textContent = "60-Second Sponsored Flyer Active";
+        bannerDesc.textContent = "Green status indicators and live sponsor banner engaged.";
+        bannerVisible = true;
+        bannerEl.classList.add("visible");
+        document.getElementById("slot02Badge").textContent = "LIVE";
+        document.getElementById("slot01Badge").textContent = "QUEUED";
+        document.getElementById("slot03Badge").textContent = "OK";
+      } else if (mode === "error") {
+        root.style.setProperty("--accent-bg", "var(--orange)");
+        root.style.setProperty("--accent-status", "var(--orange-status)");
+        ticker.textContent = "w3Engine is not accessible.";
+        nameOne.textContent = "w3Engine • Offline / Retry";
+        nameTwo.textContent = "w3Engine • Fallback Mode";
+        statusIcon.textContent = "⚠️";
+        bannerBadge.textContent = "Engine Alert";
+        bannerTitle.textContent = "w3Engine Is Not Accessible";
+        bannerDesc.textContent = "Showing fallback panel telemetry until engine connectivity recovers.";
+        document.getElementById("slot03Badge").textContent = "ERR";
+        document.getElementById("slot02Badge").textContent = "PAUSED";
+      } else {
+        root.style.setProperty("--accent-bg", "var(--blue)");
+        root.style.setProperty("--accent-status", "var(--blue-status)");
+        ticker.textContent = "w3Theme - User Interface app for TV, tablet and phone.";
+        nameOne.textContent = "w3Theme • TV / Tablet / Phone";
+        nameTwo.textContent = "w3Theme • Standby Channel";
+        statusIcon.textContent = "📶";
+        bannerBadge.textContent = "w3Theme Standby";
+        bannerTitle.textContent = "TV & Tablet UI Showcase";
+        bannerDesc.textContent = "Sliding overlay banner inside the TV panel container.";
+        document.getElementById("slot01Badge").textContent = "STANDBY";
+        document.getElementById("slot02Badge").textContent = "60s WINDOW";
+        document.getElementById("slot03Badge").textContent = "OK";
+      }
+    }
 
-            if (uploadedImage) {
-                const imgW = uploadedImage.width;
-                const imgH = uploadedImage.height;
-                const baseSize = Math.min(width, height) * 0.75 * zoomScale;
-                
-                let drawW = baseSize;
-                let drawH = baseSize;
-                if (imgW > imgH) {
-                    drawH = baseSize * (imgH / imgW);
-                } else {
-                    drawW = baseSize * (imgW / imgH);
-                }
+    function updateClockAndRgb() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const hh = pad(now.getHours());
+      const mm = pad(now.getMinutes());
+      const ss = pad(now.getSeconds());
+      const secNum = now.getSeconds();
 
-                const drawX = (width - drawW) / 2;
-                const drawY = (height - drawH) / 2;
-                ctx.drawImage(uploadedImage, drawX, drawY, drawW, drawH);
-            }
+      document.getElementById("clockHM").textContent = `${hh}:${mm}`;
+      document.getElementById("clockSec").textContent = ss;
+      document.getElementById("panelSeconds").textContent = ss;
+      document.getElementById("panelClockFull").textContent = `${hh}:${mm}:${ss}`;
 
-            ctx.restore();
-        }
+      const pct = Math.round((secNum / 60) * 100);
+      document.getElementById("panelBar2").style.width = `${pct}%`;
 
-        function renderAll() {
-            const roundCtx = document.getElementById('previewRound').getContext('2d');
-            drawIconToContext(roundCtx, 200, 200, 'circle');
+      // Mirror labelUpdate(bgColor) with random RGB values
+      const r = Math.floor(Math.random() * 256);
+      const g = Math.floor(Math.random() * 256);
+      const b = Math.floor(Math.random() * 256);
 
-            const squircleCtx = document.getElementById('previewSquircle').getContext('2d');
-            drawIconToContext(squircleCtx, 200, 200, 'squircle');
+      document.getElementById("panelRed").textContent = r;
+      document.getElementById("panelGreen").textContent = g;
+      document.getElementById("panelBlue").textContent = b;
 
-            const squareCtx = document.getElementById('previewSquare').getContext('2d');
-            drawIconToContext(squareCtx, 200, 200, 'square');
+      document.getElementById("telemetrySummary").textContent =
+        `Mode: ${currentMode.toUpperCase()} | Clock: ${hh}:${mm}:${ss} | Second progress: ${pct}% | RGB(${r}, ${g}, ${b})`;
+    }
 
-            const iosCtx = document.getElementById('mockupIos').getContext('2d');
-            drawIconToContext(iosCtx, 120, 120, 'squircle');
-
-            const androidCtx = document.getElementById('mockupAndroid').getContext('2d');
-            drawIconToContext(androidCtx, 120, 120, 'circle');
-        }
-
-        async function downloadZip() {
-            const zip = new JSZip();
-            const baseName = document.getElementById('androidName').value || 'ic_launcher';
-            const mimeType = currentFormat === 'webp' ? 'image/webp' : 'image/png';
-            const ext = currentFormat;
-
-            // 1. Android Mipmap Sizes
-            const androidSizes = {
-                'mipmap-mdpi': 48,
-                'mipmap-hdpi': 72,
-                'mipmap-xhdpi': 96,
-                'mipmap-xxhdpi': 144,
-                'mipmap-xxxhdpi': 192
-            };
-
-            const androidFolder = zip.folder("android");
-            for (const [folder, size] of Object.entries(androidSizes)) {
-                const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
-                const ctx = canvas.getContext('2d');
-                drawIconToContext(ctx, size, size, 'square');
-                
-                const dataUrl = canvas.toDataURL(mimeType);
-                androidFolder.folder(folder).file(`${baseName}.${ext}`, dataUrl.split(',')[1], {base64: true});
-                
-                const roundCanvas = document.createElement('canvas');
-                roundCanvas.width = size;
-                roundCanvas.height = size;
-                const roundCtx = roundCanvas.getContext('2d');
-                drawIconToContext(roundCtx, size, size, 'circle');
-                const roundDataUrl = roundCanvas.toDataURL(mimeType);
-                androidFolder.folder(folder).file(`${baseName}_round.${ext}`, roundDataUrl.split(',')[1], {base64: true});
-            }
-
-            // 2. iOS AppIcon.appiconset
-            const iosFolder = zip.folder("ios/AppIcon.appiconset");
-            const iosSizes = [
-                { size: 20, scale: 2 }, { size: 20, scale: 3 },
-                { size: 29, scale: 2 }, { size: 29, scale: 3 },
-                { size: 40, scale: 2 }, { size: 40, scale: 3 },
-                { size: 60, scale: 2 }, { size: 60, scale: 3 },
-                { size: 76, scale: 1 }, { size: 76, scale: 2 },
-                { size: 83.5, scale: 2 }, { size: 1024, scale: 1 }
-            ];
-
-            let contentsImages = [];
-            for (let icon of iosSizes) {
-                const actualSize = icon.size * icon.scale;
-                const canvas = document.createElement('canvas');
-                canvas.width = actualSize;
-                canvas.height = actualSize;
-                const ctx = canvas.getContext('2d');
-                drawIconToContext(ctx, actualSize, actualSize, 'squircle');
-
-                const fileName = `icon_${icon.size}x${icon.size}@${icon.scale}x.${ext}`;
-                const dataUrl = canvas.toDataURL(mimeType);
-                iosFolder.file(fileName, dataUrl.split(',')[1], {base64: true});
-
-                contentsImages.push({
-                    size: `${icon.size}x${icon.size}`,
-                    idiom: icon.size === 1024 ? "ios-marketing" : "iphone",
-                    filename: fileName,
-                    scale: `${icon.scale}x`
-                });
-            }
-
-            const contentsJson = {
-                images: contentsImages,
-                info: { version: 1, author: "AppIcon Studio" }
-            };
-            iosFolder.file("Contents.json", JSON.stringify(contentsJson, null, 2));
-
-            const content = await zip.generateAsync({type: "blob"});
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(content);
-            link.download = `app-icons-${Date.now()}.zip`;
-            link.click();
-        }
-    </script>
+    setAppMode("idle");
+    updateClockAndRgb();
+    setInterval(updateClockAndRgb, 1000);
+    panelBtn.focus({ preventScroll: true });
+  </script>
 </body>
 </html>
