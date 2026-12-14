@@ -3,148 +3,442 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dot Matrix World Map</title>
+  <title>Sign in to X</title>
   <style>
+    :root {
+      --bg: #000000;
+      --surface: #000000;
+      --surface-hover: #16181c;
+      --border: #2f3336;
+      --text-primary: #e7e9ea;
+      --text-secondary: #71767b;
+      --accent: #1d9bf0;
+      --accent-hover: #1a8cd8;
+      --btn-light-bg: #eff3f4;
+      --btn-light-hover: #d7dbdc;
+      --btn-light-text: #0f1419;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
-    html, body {
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      max-width: 1280px;
       width: 100%;
-      height: 100%;
-      background-color: #000000;
-      overflow: hidden;
+      margin: 0 auto;
+      padding: 32px 16px;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+    }
+
+    .brand-panel {
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    canvas {
-      display: block;
-      max-width: 100vw;
-      max-height: 100vh;
+    .brand-logo {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      fill: var(--text-primary);
+    }
+
+    .auth-panel {
+      flex: 1;
+      max-width: 440px;
+      width: 100%;
+      padding: 12px 16px;
+    }
+
+    .mobile-logo {
+      display: none;
+      width: 32px;
+      height: 32px;
+      fill: var(--text-primary);
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 60px;
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 36px;
+    }
+
+    h2 {
+      font-size: 31px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 300px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      height: 40px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-light {
+      background-color: var(--btn-light-bg);
+      color: var(--btn-light-text);
+      border: 1px solid var(--btn-light-bg);
+    }
+
+    .btn-light:hover {
+      background-color: var(--btn-light-hover);
+      border-color: var(--btn-light-hover);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(29, 155, 240, 0.1);
+    }
+
+    .btn-outline-light {
+      background-color: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline-light:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 300px;
+      margin: 8px 0;
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: var(--border);
+    }
+
+    .terms {
+      max-width: 300px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .terms a,
+    .signin-section a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .terms a:hover,
+    .signin-section a:hover {
+      text-decoration: underline;
+    }
+
+    .signin-section {
+      margin-top: 40px;
+      max-width: 300px;
+    }
+
+    .signin-section p {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    /* Sign-in form view */
+    .login-form {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 340px;
+      margin-top: 8px;
+    }
+
+    .login-form.active {
+      display: flex;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    .input-group input {
+      width: 100%;
+      height: 54px;
+      padding: 20px 12px 6px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background-color: transparent;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .input-group label {
+      position: absolute;
+      left: 12px;
+      top: 16px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      transition: all 0.15s ease;
+    }
+
+    .input-group input:focus + label,
+    .input-group input:not(:placeholder-shown) + label {
+      top: 6px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .input-group input:not(:focus):not(:placeholder-shown) + label {
+      color: var(--text-secondary);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      height: auto;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+      color: var(--text-primary);
+    }
+
+    footer {
+      padding: 12px 16px 20px;
+      text-align: center;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        flex-direction: column;
+        align-items: flex-start;
+        max-width: 600px;
+        gap: 24px;
+      }
+
+      .brand-panel {
+        display: none;
+      }
+
+      .mobile-logo {
+        display: block;
+      }
+
+      h1 {
+        font-size: 44px;
+        margin-bottom: 28px;
+      }
     }
   </style>
 </head>
 <body>
-  <canvas id="dotMapCanvas"></canvas>
+  <main class="container">
+    <div class="brand-panel" aria-hidden="true">
+      <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+      </svg>
+    </div>
+
+    <section class="auth-panel" aria-label="Authentication">
+      <svg class="mobile-logo" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+      </svg>
+
+      <h1>Happening now</h1>
+
+      <div id="entry-view">
+        <h2>Join today.</h2>
+
+        <div class="btn-stack">
+          <button type="button" class="btn-light" onclick="demoAuth('Google')">
+            Sign in with Google
+          </button>
+          <button type="button" class="btn-light" onclick="demoAuth('Apple')">
+            Sign in with Apple
+          </button>
+
+          <div class="divider">or</div>
+
+          <button type="button" class="btn-outline" onclick="demoAuth('Create account')">
+            Create account
+          </button>
+
+          <p class="terms">
+            By signing up, you agree to the <a href="#terms">Terms of Service</a> and
+            <a href="#privacy">Privacy Policy</a>, including <a href="#cookies">Cookie Use</a>.
+          </p>
+        </div>
+
+        <div class="signin-section">
+          <p>Already have an account?</p>
+          <div class="btn-stack">
+            <button type="button" class="btn-outline" onclick="showLoginForm()">
+              Sign in
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <form id="login-form" class="login-form" onsubmit="handleLogin(event)">
+        <h2>Sign in to X</h2>
+
+        <div class="input-group">
+          <input
+            type="text"
+            id="identifier"
+            name="identifier"
+            placeholder=" "
+            autocomplete="username"
+            required
+          />
+          <label for="identifier">Phone, email, or username</label>
+        </div>
+
+        <div class="input-group">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder=" "
+            autocomplete="current-password"
+            required
+          />
+          <label for="password">Password</label>
+        </div>
+
+        <button type="submit" class="btn-light">Log in</button>
+
+        <div class="form-actions">
+          <button type="button" class="link-btn" onclick="showEntryView()">
+            Back to options
+          </button>
+          <a href="#forgot" class="link-btn" onclick="event.preventDefault(); demoAuth('Forgot password');">
+            Forgot password?
+          </a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="#about">About</a>
+      <a href="#help">Help Center</a>
+      <a href="#terms">Terms of Service</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#cookies">Cookie Policy</a>
+      <a href="#accessibility">Accessibility</a>
+      <span>&copy; 2026 X Corp.</span>
+    </nav>
+  </footer>
 
   <script>
-    (function () {
-      const canvas = document.getElementById("dotMapCanvas");
-      const ctx = canvas.getContext("2d");
+    const entryView = document.getElementById("entry-view");
+    const loginForm = document.getElementById("login-form");
 
-      // Grid configuration matching the dense, staggered dot pattern
-      const COLS = 136;
-      const ROWS = 62;
-      const DOT_RADIUS_RATIO = 0.28; // Relative to horizontal cell spacing
+    function showLoginForm() {
+      entryView.style.display = "none";
+      loginForm.classList.add("active");
+      document.getElementById("identifier").focus();
+    }
 
-      // Load the provided image if hosted alongside this file
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.src = "dotmap.jpg";
+    function showEntryView() {
+      loginForm.classList.remove("active");
+      entryView.style.display = "block";
+    }
 
-      function renderFromImage(sourceImg) {
-        const offscreen = document.createElement("canvas");
-        offscreen.width = COLS;
-        offscreen.height = ROWS;
-        const octx = offscreen.getContext("2d");
+    function demoAuth(action) {
+      alert(`Demo action triggered: ${action}`);
+    }
 
-        octx.fillStyle = "#000000";
-        octx.fillRect(0, 0, COLS, ROWS);
-        octx.drawImage(sourceImg, 0, 0, COLS, ROWS);
-
-        const { data } = octx.getImageData(0, 0, COLS, ROWS);
-        const points = [];
-
-        for (let row = 0; row < ROWS; row++) {
-          for (let col = 0; col < COLS; col++) {
-            const idx = (row * COLS + col) * 4;
-            const luminance = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
-            if (luminance > 110) {
-              points.push({ col, row });
-            }
-          }
-        }
-
-        drawDots(points, sourceImg.naturalWidth / sourceImg.naturalHeight);
-      }
-
-      function drawDots(points, aspectRatio = 2.08) {
-        const dpr = window.devicePixelRatio || 1;
-        const maxW = window.innerWidth;
-        const maxH = window.innerHeight;
-
-        let displayW = maxW;
-        let displayH = displayW / aspectRatio;
-        if (displayH > maxH) {
-          displayH = maxH;
-          displayW = displayH * aspectRatio;
-        }
-
-        canvas.style.width = `${Math.floor(displayW)}px`;
-        canvas.style.height = `${Math.floor(displayH)}px`;
-        canvas.width = Math.floor(displayW * dpr);
-        canvas.height = Math.floor(displayH * dpr);
-
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = "#000000";
-        ctx.fillRect(0, 0, displayW, displayH);
-
-        const cellW = displayW / COLS;
-        const cellH = displayH / ROWS;
-        const radius = Math.max(1.1, cellW * DOT_RADIUS_RATIO);
-
-        ctx.fillStyle = "#ffffff";
-        for (const { col, row } of points) {
-          // Stagger every other row by half a column for the hexagonal dot look
-          const staggerOffset = (row % 2 === 1) ? cellW * 0.5 : 0;
-          const cx = col * cellW + cellW * 0.5 + staggerOffset;
-          const cy = row * cellH + cellH * 0.5;
-
-          if (cx >= 0 && cx <= displayW) {
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-
-      let cachedPoints = null;
-      let cachedAspect = 2.08;
-
-      img.onload = () => {
-        const offscreen = document.createElement("canvas");
-        offscreen.width = COLS;
-        offscreen.height = ROWS;
-        const octx = offscreen.getContext("2d");
-        octx.fillStyle = "#000000";
-        octx.fillRect(0, 0, COLS, ROWS);
-        octx.drawImage(img, 0, 0, COLS, ROWS);
-
-        const { data } = octx.getImageData(0, 0, COLS, ROWS);
-        cachedPoints = [];
-        for (let row = 0; row < ROWS; row++) {
-          for (let col = 0; col < COLS; col++) {
-            const idx = (row * COLS + col) * 4;
-            const luminance = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
-            if (luminance > 110) {
-              cachedPoints.push({ col, row });
-            }
-          }
-        }
-        cachedAspect = img.naturalWidth / img.naturalHeight || 2.08;
-        drawDots(cachedPoints, cachedAspect);
-      };
-
-      window.addEventListener("resize", () => {
-        if (cachedPoints) {
-          drawDots(cachedPoints, cachedAspect);
-        }
-      });
-    })();
+    function handleLogin(event) {
+      event.preventDefault();
+      const user = document.getElementById("identifier").value.trim();
+      alert(`Signing in as ${user}... (connect this form to your auth endpoint)`);
+    }
   </script>
 </body>
 </html>
