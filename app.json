@@ -3,7 +3,7 @@
       "app_name": "GH Studio",
       "app_logo": "images/logo.png",
       "app_banner": "images/banner.png",
-      "app_server": "https://a00.w3gradle.com:99",
+      "app_server": "https://a00.w3gradle.com:99/",
       "app_zone": "Africa/Accra",
       "app_code": "0000",
       "app_group": "group",
